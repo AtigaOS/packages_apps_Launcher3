@@ -1,5 +1,6 @@
 /*
  * Copyright (C) 2018 The LineageOS Project
+ * Copyright (C) 2023 The AtigaOS Project
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -19,7 +20,14 @@ import com.android.launcher3.Launcher;
 
 public class AtigaLauncher extends Launcher {
 
+    private final AtigaLauncherCallbacks mCallbacks;
+
     public AtigaLauncher() {
-        setLauncherCallbacks(new AtigaLauncherCallbacks(this));
+        mCallbacks = new AtigaLauncherCallbacks(this);
+        setLauncherCallbacks(mCallbacks);
+    }
+
+    public AtigaLauncherCallbacks getCallbacks() {
+        return mCallbacks;
     }
 }
