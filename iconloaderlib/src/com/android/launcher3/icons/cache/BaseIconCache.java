@@ -371,6 +371,16 @@ public abstract class BaseIconCache {
     }
 
     /**
+     * Clears both the in-memory cache and the persistent DB.
+     */
+    public synchronized void clearAll() {
+        assertWorkerThread();
+        mCache.clear();
+        mDefaultIcons.clear();
+        mIconDb.clear();
+    }
+
+    /**
      * Adds a default package entry in the cache. This entry is not persisted and will be removed
      * when the cache is flushed.
      */

@@ -21,9 +21,12 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.pm.ShortcutInfo;
 import android.graphics.Bitmap;
+import android.graphics.drawable.AdaptiveIconDrawable;
 import android.graphics.drawable.Drawable;
 import android.os.Process;
+import android.os.UserHandle;
 
+import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
 import com.android.launcher3.AppInfo;
@@ -35,6 +38,7 @@ import com.android.launcher3.R;
 import com.android.launcher3.graphics.IconShape;
 import com.android.launcher3.model.PackageItemInfo;
 import com.android.launcher3.shortcuts.DeepShortcutManager;
+import com.android.launcher3.themed.ThemedIconManager;
 import com.android.launcher3.util.Themes;
 
 import java.util.function.Supplier;
@@ -85,6 +89,8 @@ public class LauncherIcons extends BaseIconFactory implements AutoCloseable {
 
     private final int mPoolId;
 
+    private boolean mThemeCurrentIcon;
+
     private LauncherIcons next;
 
     private LauncherIcons(Context context, int fillResIconDpi, int iconBitmapSize, int poolId,
@@ -112,6 +118,35 @@ public class LauncherIcons extends BaseIconFactory implements AutoCloseable {
     @Override
     public void close() {
         recycle();
+    }
+
+    public static boolean shouldTheme(Drawable icon) {
+        return icon instanceof AdaptiveIconDrawable;
+    }
+
+    @Override
+    public BitmapInfo createBadgedIconBitmap(@NonNull Drawable icon, UserHandle user,
+            boolean shrinkNonAdaptiveIcons, boolean isInstantApp, float[] scale) {
+        mThemeCurrentIcon = ThemedIconManager.INSTANCE.get(mContext).isEnabled()
+                && shouldTheme(icon);
+        try {
+            return super.createBadgedIconBitmap(icon, user, shrinkNonAdaptiveIcons,
+                    isInstantApp, scale);
+        } finally {
+            mThemeCurrentIcon = false;
+        }
+    }
+
+    @Override
+    public Bitmap createIconBitmap(@NonNull Drawable icon, float scale, int size) {
+        if (mThemeCurrentIcon && shouldTheme(icon)) {
+            Bitmap themed = ThemedIconRenderer.render((AdaptiveIconDrawable) icon, scale, size,
+                    ThemedIconManager.INSTANCE.get(mContext).getColors());
+            if (themed != null) {
+                return themed;
+            }
+        }
+        return super.createIconBitmap(icon, scale, size);
     }
 
     // below methods should also migrate to BaseIconFactory

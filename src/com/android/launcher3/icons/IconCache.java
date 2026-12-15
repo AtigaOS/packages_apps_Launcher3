@@ -49,6 +49,7 @@ import com.android.launcher3.icons.cache.BaseIconCache;
 import com.android.launcher3.icons.cache.CachingLogic;
 import com.android.launcher3.icons.cache.HandlerRunnable;
 import com.android.launcher3.model.PackageItemInfo;
+import com.android.launcher3.themed.ThemedIconManager;
 import com.android.launcher3.util.InstantAppResolver;
 import com.android.launcher3.util.Preconditions;
 
@@ -238,7 +239,8 @@ public class IconCache extends BaseIconCache {
     @Override
     protected String getIconSystemState(String packageName) {
         return mIconProvider.getSystemStateForPackage(mSystemState, packageName)
-                + ",flags_asi:" + FeatureFlags.APP_SEARCH_IMPROVEMENTS.get();
+                + ",flags_asi:" + FeatureFlags.APP_SEARCH_IMPROVEMENTS.get()
+                + ",themed:" + ThemedIconManager.INSTANCE.get(mContext).getGeneration();
     }
 
     public static abstract class IconLoadRequest extends HandlerRunnable {
