@@ -61,4 +61,15 @@
     <string name="icon_pack_default_label">Default</string>
     <string name="icon_pack_add">Install more</string>
     <string name="icon_pack_no_market">There\'s no available app store</string>
+
+    <string name="protected_apps_manager_name">Protected apps</string>
+
+    <!-- Hidden apps manager -->
+    <string name="hidden_apps_manager_name">Hidden apps</string>
+    <string name="hidden_apps_secret_title">Secret word</string>
+    <string name="hidden_apps_secret_summary">Type this word in search to reveal hidden apps</string>
+    <string name="hidden_apps_secret_hint">Enter a secret word</string>
+    <string name="hidden_apps_saved">Secret word saved</string>
+    <string name="hidden_apps_empty_secret">Secret word can\'t be empty</string>
+    <string name="hidden_apps_auth_title">Authentication required</string>
 </resources>

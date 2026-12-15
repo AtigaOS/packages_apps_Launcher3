@@ -77,7 +77,7 @@ public class TrustAppsActivity extends Activity implements
         mProgressBar = findViewById(R.id.hidden_apps_progress_bar);
 
         final boolean hasSecureKeyguard = AtigaUtils.hasSecureKeyguard(this);
-        mAdapter = new TrustAppsAdapter(this, hasSecureKeyguard);
+        mAdapter = new TrustAppsAdapter(this, hasSecureKeyguard, false, true);
         mDbHelper = TrustDatabaseHelper.getInstance(this);
 
         mRecyclerView.setLayoutManager(new LinearLayoutManager(this));

@@ -48,6 +48,7 @@ import com.android.launcher3.allapps.AlphabeticalAppsList;
 import com.android.launcher3.allapps.SearchUiManager;
 import com.android.launcher3.anim.PropertySetter;
 import com.android.launcher3.graphics.TintedDrawableSpan;
+import com.android.launcher3.atiga.trust.HiddenAppsManager;
 import com.android.launcher3.util.ComponentKey;
 import com.android.launcher3.views.ActivityContext;
 
@@ -189,6 +190,8 @@ public class AppsSearchContainerLayout extends ExtendedEditText
     @Override
     public void onSearchResult(String query, ArrayList<ComponentKey> apps) {
         if (apps != null) {
+            mApps.setShowHiddenAppsRow(
+                    HiddenAppsManager.getInstance(getContext()).matchesSecret(query));
             mApps.setOrderedFilter(apps);
             notifyResultChanged();
             mAppsView.setLastSearchQuery(query);
@@ -197,6 +200,7 @@ public class AppsSearchContainerLayout extends ExtendedEditText
 
     @Override
     public void clearSearchResult() {
+        mApps.setShowHiddenAppsRow(false);
         if (mApps.setOrderedFilter(null)) {
             notifyResultChanged();
         }

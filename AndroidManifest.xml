@@ -72,8 +72,15 @@
 
         <activity
             android:name=".atiga.trust.TrustAppsActivity"
-            android:label="@string/trust_apps_manager_name"
+            android:label="@string/protected_apps_manager_name"
             android:theme="@android:style/Theme.DeviceDefault.Settings"
             android:autoRemoveFromRecents="true" />
+
+        <activity
+            android:name=".atiga.trust.HiddenAppsActivity"
+            android:label="@string/hidden_apps_manager_name"
+            android:theme="@android:style/Theme.DeviceDefault.Settings"
+            android:autoRemoveFromRecents="true"
+            android:exported="false" />
     </application>
 </manifest>

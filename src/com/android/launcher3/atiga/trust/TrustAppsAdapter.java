@@ -40,10 +40,15 @@ class TrustAppsAdapter extends RecyclerView.Adapter<TrustAppsAdapter.ViewHolder>
     private List<TrustComponent> mList = new ArrayList<>();
     private Listener mListener;
     private boolean mHasSecureKeyguard;
+    private final boolean mShowHidden;
+    private final boolean mShowProtected;
 
-    TrustAppsAdapter(Listener listener, boolean hasSecureKeyguard) {
+    TrustAppsAdapter(Listener listener, boolean hasSecureKeyguard,
+            boolean showHidden, boolean showProtected) {
         mListener = listener;
         mHasSecureKeyguard = hasSecureKeyguard;
+        mShowHidden = showHidden;
+        mShowProtected = showProtected;
     }
 
     public void update(List<TrustComponent> list) {
@@ -99,7 +104,9 @@ class TrustAppsAdapter extends RecyclerView.Adapter<TrustAppsAdapter.ViewHolder>
             mProtectedView.setImageResource(component.isProtected() ?
                     R.drawable.ic_protected_locked : R.drawable.ic_protected_unlocked);
 
-            mProtectedView.setVisibility(hasSecureKeyguard ? View.VISIBLE : View.GONE);
+            mHiddenView.setVisibility(mShowHidden ? View.VISIBLE : View.GONE);
+            mProtectedView.setVisibility(
+                    mShowProtected && hasSecureKeyguard ? View.VISIBLE : View.GONE);
 
             mHiddenView.setOnClickListener(v -> {
                 component.invertVisibility();

@@ -103,6 +103,7 @@ import com.android.launcher3.icons.IconCache;
 import com.android.launcher3.keyboard.CustomActionsPopup;
 import com.android.launcher3.keyboard.ViewGroupFocusHelper;
 import com.android.launcher3.atiga.AtigaUtils;
+import com.android.launcher3.atiga.trust.HiddenAppsActivity;
 import com.android.launcher3.logging.FileLog;
 import com.android.launcher3.logging.StatsLogUtils;
 import com.android.launcher3.logging.UserEventDispatcher;
@@ -1025,9 +1026,25 @@ public class Launcher extends BaseDraggingActivity implements LauncherExterns,
 
     public void startActivitySafelyAuth(View v, Intent intent, ItemInfo item,
             String sourceContainer) {
-        AtigaUtils.showLockScreen(this, getString(R.string.trust_apps_manager_name), () -> {
+        AtigaUtils.showLockScreen(this, getString(R.string.protected_apps_manager_name), () -> {
             startActivitySafely(v, intent, item, sourceContainer);
         });
+    }
+
+    /**
+     * Opens the hidden apps manager, requiring authentication first when the device is secure.
+     */
+    public void openHiddenAppsManager() {
+        if (AtigaUtils.hasSecureKeyguard(this)) {
+            AtigaUtils.showLockScreen(this, getString(R.string.hidden_apps_auth_title),
+                    this::launchHiddenAppsManager);
+        } else {
+            launchHiddenAppsManager();
+        }
+    }
+
+    private void launchHiddenAppsManager() {
+        startActivity(new Intent(this, HiddenAppsActivity.class));
     }
 
     public interface LauncherOverlay {

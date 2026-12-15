@@ -65,6 +65,8 @@ public class AllAppsGridAdapter extends RecyclerView.Adapter<AllAppsGridAdapter.
     // A divider that separates the apps list and the search market button
     public static final int VIEW_TYPE_ALL_APPS_DIVIDER = 1 << 4;
     public static final int VIEW_TYPE_WORK_TAB_FOOTER = 1 << 5;
+    // The "Hidden apps" entry revealed by the secret word during search
+    public static final int VIEW_TYPE_HIDDEN_APPS = 1 << 6;
 
     // Common view type masks
     public static final int VIEW_TYPE_MASK_DIVIDER = VIEW_TYPE_ALL_APPS_DIVIDER;
@@ -277,6 +279,12 @@ public class AllAppsGridAdapter extends RecyclerView.Adapter<AllAppsGridAdapter.
             case VIEW_TYPE_WORK_TAB_FOOTER:
                 View footer = mLayoutInflater.inflate(R.layout.work_tab_footer, parent, false);
                 return new ViewHolder(footer);
+            case VIEW_TYPE_HIDDEN_APPS:
+                View hiddenAppsView = mLayoutInflater.inflate(
+                        R.layout.all_apps_hidden_apps, parent, false);
+                hiddenAppsView.setOnClickListener(v ->
+                        mLauncher.openHiddenAppsManager());
+                return new ViewHolder(hiddenAppsView);
             default:
                 throw new RuntimeException("Unexpected view type");
         }

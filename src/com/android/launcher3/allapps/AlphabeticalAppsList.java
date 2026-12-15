@@ -123,6 +123,13 @@ public class AlphabeticalAppsList implements AllAppsStore.OnUpdateListener {
             item.position = pos;
             return item;
         }
+
+        public static AdapterItem asHiddenApps(int pos) {
+            AdapterItem item = new AdapterItem();
+            item.viewType = AllAppsGridAdapter.VIEW_TYPE_HIDDEN_APPS;
+            item.position = pos;
+            return item;
+        }
     }
 
     private final Launcher mLauncher;
@@ -147,6 +154,8 @@ public class AlphabeticalAppsList implements AllAppsStore.OnUpdateListener {
     private final int mNumAppsPerRow;
     private int mNumAppRowsInAdapter;
     private ItemInfoMatcher mItemFilter;
+    // Whether to prepend the "Hidden apps" entry to the current search results
+    private boolean mShowHiddenAppsRow;
 
     public AlphabeticalAppsList(Context context, AllAppsStore appsStore, boolean isWork) {
         mAllAppsStore = appsStore;
@@ -215,7 +224,7 @@ public class AlphabeticalAppsList implements AllAppsStore.OnUpdateListener {
      * Returns whether there are no filtered results.
      */
     public boolean hasNoFilteredResults() {
-        return (mSearchResults != null) && mFilteredApps.isEmpty();
+        return (mSearchResults != null) && mFilteredApps.isEmpty() && !mShowHiddenAppsRow;
     }
 
     /**
@@ -229,6 +238,18 @@ public class AlphabeticalAppsList implements AllAppsStore.OnUpdateListener {
             return !same;
         }
         return false;
+    }
+
+    /**
+     * Sets whether the "Hidden apps" entry should be prepended to the current search results.
+     */
+    public void setShowHiddenAppsRow(boolean show) {
+        if (mShowHiddenAppsRow != show) {
+            mShowHiddenAppsRow = show;
+            if (hasFilter()) {
+                onAppsUpdated();
+            }
+        }
     }
 
     /**
@@ -305,6 +326,11 @@ public class AlphabeticalAppsList implements AllAppsStore.OnUpdateListener {
         mFastScrollerSections.clear();
         mAdapterItems.clear();
 
+        // Prepend the "Hidden apps" entry when the secret word was typed
+        if (hasFilter() && mShowHiddenAppsRow) {
+            mAdapterItems.add(AdapterItem.asHiddenApps(position++));
+        }
+
         // Recreate the filtered and sectioned apps (for convenience for the grid layout) from the
         // ordered set of sections
         for (AppInfo info : getFiltersAppInfos()) {
@@ -327,13 +353,15 @@ public class AlphabeticalAppsList implements AllAppsStore.OnUpdateListener {
         }
 
         if (hasFilter()) {
-            // Append the search market item
-            if (hasNoFilteredResults()) {
-                mAdapterItems.add(AdapterItem.asEmptySearch(position++));
-            } else {
-                mAdapterItems.add(AdapterItem.asAllAppsDivider(position++));
+            if (!mShowHiddenAppsRow) {
+                // Append the search market item
+                if (hasNoFilteredResults()) {
+                    mAdapterItems.add(AdapterItem.asEmptySearch(position++));
+                } else {
+                    mAdapterItems.add(AdapterItem.asAllAppsDivider(position++));
+                }
+                mAdapterItems.add(AdapterItem.asMarketSearch(position++));
             }
-            mAdapterItems.add(AdapterItem.asMarketSearch(position++));
         }
 
         if (mNumAppsPerRow != 0) {
