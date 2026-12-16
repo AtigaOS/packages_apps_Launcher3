@@ -31,6 +31,7 @@ import android.provider.Settings;
 import com.android.launcher3.LauncherAppState;
 import com.android.launcher3.util.Executors;
 import com.android.launcher3.util.MainThreadInitializedObject;
+import com.android.systemui.monet.MonetPalette;
 
 import java.util.Objects;
 
@@ -50,7 +51,7 @@ public class ThemedIconManager {
     private final Handler mHandler = new Handler(Looper.getMainLooper());
 
     private volatile boolean mEnabled;
-    private volatile int[] mColors = ThemedIconPalette.FALLBACK_LIGHT;
+    private volatile int[] mColors = MonetPalette.FALLBACK_LIGHT;
     private volatile int mGeneration;
 
     private final Runnable mRefreshRunnable = this::refresh;
@@ -61,7 +62,7 @@ public class ThemedIconManager {
         mWallpaperManager = mContext.getSystemService(WallpaperManager.class);
 
         mEnabled = readEnabled();
-        mColors = isDark() ? ThemedIconPalette.FALLBACK_DARK : ThemedIconPalette.FALLBACK_LIGHT;
+        mColors = isDark() ? MonetPalette.FALLBACK_DARK : MonetPalette.FALLBACK_LIGHT;
         mGeneration = computeGeneration(mEnabled, mColors[0], mColors[1]);
 
         mResolver.registerContentObserver(Settings.Secure.getUriFor(THEMED_ICON_KEY), false,
@@ -123,17 +124,17 @@ public class ThemedIconManager {
 
             int[] colors;
             if (wallpaperColors == null) {
-                colors = dark ? ThemedIconPalette.FALLBACK_DARK
-                        : ThemedIconPalette.FALLBACK_LIGHT;
+                colors = dark ? MonetPalette.FALLBACK_DARK
+                        : MonetPalette.FALLBACK_LIGHT;
             } else {
                 Color primary = wallpaperColors.getPrimaryColor();
                 Color secondary = wallpaperColors.getSecondaryColor();
                 Color tertiary = wallpaperColors.getTertiaryColor();
-                int seed = ThemedIconPalette.chooseSeed(
+                int seed = MonetPalette.chooseSeed(
                         primary == null ? 0 : primary.toArgb(),
                         secondary == null ? 0 : secondary.toArgb(),
                         tertiary == null ? 0 : tertiary.toArgb());
-                colors = ThemedIconPalette.getColors(seed, dark);
+                colors = MonetPalette.getColors(seed, dark);
             }
 
             int generation = computeGeneration(enabled, colors[0], colors[1]);

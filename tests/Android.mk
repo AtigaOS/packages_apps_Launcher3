@@ -54,7 +54,7 @@ LOCAL_STATIC_JAVA_LIBRARIES := \
 
 ifneq (,$(wildcard frameworks/base))
     LOCAL_PRIVATE_PLATFORM_APIS := true
-    LOCAL_STATIC_JAVA_LIBRARIES += launcher-aosp-tapl
+    LOCAL_STATIC_JAVA_LIBRARIES += launcher-aosp-tapl libmonet
 else
     LOCAL_SDK_VERSION := 28
     LOCAL_MIN_SDK_VERSION := 21

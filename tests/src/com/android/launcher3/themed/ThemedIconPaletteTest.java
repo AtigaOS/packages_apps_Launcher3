@@ -23,6 +23,7 @@ import androidx.test.filters.SmallTest;
 import androidx.test.runner.AndroidJUnit4;
 
 import com.android.systemui.monet.ColorScheme;
+import com.android.systemui.monet.MonetPalette;
 
 import org.junit.Test;
 import org.junit.runner.RunWith;
@@ -34,19 +35,19 @@ public class ThemedIconPaletteTest {
     @Test
     public void chooseSeed_prefersPrimary() {
         assertEquals(0xFF1b6ef3,
-                ThemedIconPalette.chooseSeed(0xFF1b6ef3, 0xFFFF0000, 0xFF00FF00));
+                MonetPalette.chooseSeed(0xFF1b6ef3, 0xFFFF0000, 0xFF00FF00));
     }
 
     @Test
     public void chooseSeed_skipsLowChroma() {
         assertEquals(0xFFFF0000,
-                ThemedIconPalette.chooseSeed(0xFF808080, 0xFFFF0000, 0xFF00FF00));
+                MonetPalette.chooseSeed(0xFF808080, 0xFFFF0000, 0xFF00FF00));
     }
 
     @Test
     public void chooseSeed_fallsBackToGoogleBlue() {
-        assertEquals(ThemedIconPalette.GOOGLE_BLUE,
-                ThemedIconPalette.chooseSeed(0xFF808080, 0xFF888888, 0xFF999999));
+        assertEquals(MonetPalette.GOOGLE_BLUE,
+                MonetPalette.chooseSeed(0xFF808080, 0xFF888888, 0xFF999999));
     }
 
     @Test
@@ -55,7 +56,7 @@ public class ThemedIconPaletteTest {
         assertArrayEquals(new int[]{
                         opaque(scheme.getAccent1().getS100()),
                         opaque(scheme.getAccent1().getS700())},
-                ThemedIconPalette.getColors(0xFF1b6ef3, false));
+                MonetPalette.getColors(0xFF1b6ef3, false));
     }
 
     @Test
@@ -64,7 +65,7 @@ public class ThemedIconPaletteTest {
         assertArrayEquals(new int[]{
                         opaque(scheme.getAccent2().getS800()),
                         opaque(scheme.getAccent1().getS200())},
-                ThemedIconPalette.getColors(0xFF1b6ef3, true));
+                MonetPalette.getColors(0xFF1b6ef3, true));
     }
 
     private static int opaque(int color) {
