@@ -57,8 +57,10 @@ public class ClearAllButton extends Button implements PageCallbacks {
     protected void onLayout(boolean changed, int left, int top, int right, int bottom) {
         super.onLayout(changed, left, top, right, bottom);
 
-        RecentsView parent = (RecentsView) getParent();
-        mScrollOffset = mIsRtl ? parent.getPaddingRight() / 2 : - parent.getPaddingLeft() / 2;
+        if (getParent() instanceof RecentsView) {
+            RecentsView parent = (RecentsView) getParent();
+            mScrollOffset = mIsRtl ? parent.getPaddingRight() / 2 : - parent.getPaddingLeft() / 2;
+        }
     }
 
     @Override

@@ -43,6 +43,7 @@ import com.android.launcher3.Launcher;
 import com.android.launcher3.LauncherState;
 import com.android.launcher3.LauncherStateManager.StateListener;
 import com.android.launcher3.R;
+import com.android.launcher3.Utilities;
 import com.android.launcher3.anim.Interpolators;
 import com.android.launcher3.appprediction.PredictionUiStateManager;
 import com.android.launcher3.appprediction.PredictionUiStateManager.Client;
@@ -64,6 +65,9 @@ public class LauncherRecentsView extends RecentsView<Launcher> implements StateL
     private static final Rect sTempRect = new Rect();
 
     private final TransformParams mTransformParams = new TransformParams();
+
+    private ClearAllButton mOverlayClearAll;
+    private MemInfoView mOverlayMemInfo;
 
     private RecentsExtraCard mRecentsExtraCardPlugin;
     private RecentsExtraViewContainer mRecentsExtraViewContainer;
@@ -130,6 +134,63 @@ public class LauncherRecentsView extends RecentsView<Launcher> implements StateL
     protected void onTaskStackUpdated() {
         // Lazily update the empty message only when the task stack is reapplied
         updateEmptyMessage();
+        updateOverlayViews();
+    }
+
+    @Override
+    public void setContentAlpha(float alpha) {
+        super.setContentAlpha(alpha);
+        updateOverlayViews();
+    }
+
+    @Override
+    public void setFullscreenProgress(float fullscreenProgress) {
+        super.setFullscreenProgress(fullscreenProgress);
+        updateOverlayViews();
+    }
+
+    @Override
+    public void setInsets(Rect insets) {
+        super.setInsets(insets);
+        updateOverlayPositions();
+    }
+
+    @Override
+    protected void onLayout(boolean changed, int left, int top, int right, int bottom) {
+        super.onLayout(changed, left, top, right, bottom);
+        updateOverlayPositions();
+    }
+
+    private void updateOverlayViews() {
+        float fade = Utilities.boundToRange(1f - mFullscreenProgress / 0.1f, 0f, 1f);
+        float alpha = getContentAlpha() * fade;
+        boolean show = alpha > 0f;
+
+        if (mOverlayClearAll != null) {
+            boolean showClearAll = show && getTaskViewCount() > 0;
+            int visibility = showClearAll ? View.VISIBLE : View.INVISIBLE;
+            if (mOverlayClearAll.getVisibility() != visibility) {
+                mOverlayClearAll.setVisibility(visibility);
+            }
+            mOverlayClearAll.setAlpha(showClearAll ? alpha : 0f);
+        }
+
+        if (mOverlayMemInfo != null) {
+            int visibility = show ? View.VISIBLE : View.INVISIBLE;
+            if (mOverlayMemInfo.getVisibility() != visibility) {
+                mOverlayMemInfo.setVisibility(visibility);
+            }
+            mOverlayMemInfo.setAlpha(show ? alpha : 0f);
+        }
+    }
+
+    private void updateOverlayPositions() {
+        if (mOverlayClearAll == null) {
+            return;
+        }
+        getTaskSize(sTempRect);
+        int margin = getResources().getDimensionPixelSize(R.dimen.recents_actions_top_margin);
+        mOverlayClearAll.setTranslationY(sTempRect.bottom + margin - mInsets.top);
     }
 
     /**
@@ -312,6 +373,16 @@ public class LauncherRecentsView extends RecentsView<Launcher> implements StateL
     @Override
     protected void onAttachedToWindow() {
         super.onAttachedToWindow();
+
+        View root = getRootView();
+        mOverlayClearAll = root.findViewById(R.id.overview_clear_all);
+        if (mOverlayClearAll != null) {
+            mOverlayClearAll.setOnClickListener(v -> dismissAllTasks());
+        }
+        mOverlayMemInfo = root.findViewById(R.id.meminfo);
+        updateOverlayViews();
+        updateOverlayPositions();
+
         PluginManagerWrapper.INSTANCE.get(getContext())
                 .addPluginListener(mRecentsExtraCardPluginListener, RecentsExtraCard.class);
     }

@@ -154,6 +154,7 @@ public class TaskView extends FrameLayout implements PageCallbacks, Reusable {
     private IconView mIconView;
     private final DigitalWellBeingToast mDigitalWellBeingToast;
     private float mCurveScale;
+    private float mScrollScale = 1f;
     private float mFullscreenProgress;
     private final FullscreenDrawParams mCurrentFullscreenParams;
     private final float mCornerRadius;
@@ -456,6 +457,7 @@ public class TaskView extends FrameLayout implements PageCallbacks, Reusable {
 
     private void resetViewTransforms() {
         setCurveScale(1);
+        setScrollScale(1f);
         setTranslationX(0f);
         setTranslationY(0f);
         setTranslationZ(0);
@@ -596,8 +598,19 @@ public class TaskView extends FrameLayout implements PageCallbacks, Reusable {
         return mCurveScale;
     }
 
+    public void setScrollScale(float scrollScale) {
+        if (mScrollScale != scrollScale) {
+            mScrollScale = scrollScale;
+            onScaleChanged();
+        }
+    }
+
+    public float getScrollScale() {
+        return mScrollScale;
+    }
+
     private void onScaleChanged() {
-        float scale = mCurveScale;
+        float scale = mCurveScale * mScrollScale;
         setScaleX(scale);
         setScaleY(scale);
     }

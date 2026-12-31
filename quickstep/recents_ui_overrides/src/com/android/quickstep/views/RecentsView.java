@@ -717,6 +717,24 @@ public abstract class RecentsView<T extends BaseActivity> extends PagedView impl
                     Math.abs(distanceFromScreenCenter) / distanceToReachEdge);
             ((PageCallbacks) page).onPageScroll(mScrollState);
         }
+
+        // NestUI-style size adjustment: shrink cards as they move away from the center.
+        for (int i = 0; i < pageCount; i++) {
+            View page = getPageAt(i);
+            if (!(page instanceof TaskView)) {
+                continue;
+            }
+            TaskView taskView = (TaskView) page;
+            int pageScroll = getScrollForPage(i);
+            float translation = taskView.getTranslationX();
+            float distance = Math.abs(scrollX - (pageScroll + translation));
+            float pageWidth = taskView.getWidth();
+            float maxDistance = pageWidth + pageSpacing;
+            if (maxDistance > 0) {
+                float progress = Math.min(1.0f, distance / maxDistance);
+                taskView.setScrollScale(1.0f - 0.15f * progress * progress);
+            }
+        }
     }
 
     /**
@@ -1260,6 +1278,10 @@ public abstract class RecentsView<T extends BaseActivity> extends PagedView impl
     public void dismissTask(TaskView taskView, boolean animateTaskView, boolean removeTask) {
         runDismissAnimation(createTaskDismissAnimation(taskView, animateTaskView, removeTask,
                 DISMISS_TASK_DURATION));
+    }
+
+    public void dismissAllTasks() {
+        dismissAllTasks(null);
     }
 
     @SuppressWarnings("unused")

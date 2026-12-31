@@ -66,5 +66,7 @@
     <!-- Text of the tip when user lands in all apps view for the first time, indicating where the tip toast points to is the predicted apps section. [CHAR_LIMIT=50] -->
     <string name="all_apps_prediction_tip">Your predicted apps</string>
 
+    <!-- Memory info shown in overview -->
+    <string name="meminfo_text">%1$s available out of %2$s</string>
 
 </resources>
